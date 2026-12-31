@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RK · Bharat News Monitor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c9c9a">
+<meta name="description" content="India news in Hindi, Punjabi and English, ranked by what a common man needs to know">
+<style>
+:root{
+  --bg:#e6f6f8; --card:#ffffff; --ink:#10162f; --sub:#46506b; --line:#c3d3e0; --brand:#3730c7; --brand-ink:#ffffff;
+  --head:#1c9c9a; --head-ink:#ffffff; --hi:#c2410c; --pa:#047857; --en:#1d4ed8; --pun:#7c3aed;
+  --tag:#ece9fe; --tag-ink:#4c1d95; --daily:#0f766e; --star:#b45309; --warn-bg:#ffe3e3; --warn-ink:#8a1111;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0c1522; --card:#162235; --ink:#f0f4ff; --sub:#b4c0d8; --line:#34496a; --brand:#7b73ff; --brand-ink:#0b0b1c;
+    --head:#0f5f5e; --head-ink:#ffffff; --hi:#fb923c; --pa:#34d399; --en:#7db2ff; --pun:#c4a6ff;
+    --tag:#2a2655; --tag-ink:#d9d2ff; --daily:#2dd4bf; --star:#fbbf24; --warn-bg:#4a1717; --warn-ink:#ffc9c9; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Gurmukhi","Mangal","Raavi",sans-serif;
+  line-height:1.55;padding-bottom:env(safe-area-inset-bottom)}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+header{background:var(--head);color:var(--head-ink);padding:calc(10px + env(safe-area-inset-top)) 14px 12px;border-bottom:5px solid rgba(0,0,0,.25)}
+.top{display:flex;align-items:flex-start;gap:12px}
+.logo{background:#fff;color:#3730c7;font-weight:800;border-radius:10px;padding:8px 10px;letter-spacing:.5px;flex:none}
+.ttl{font-weight:800;font-size:1.15rem;line-height:1.3}
+.ln{font-size:.92rem;margin-top:2px}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;margin:10px 0 6px}
+.hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hrow a{color:inherit}
+#refresh{margin-left:auto;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#fff;color:#3730c7;font:inherit;font-weight:700;cursor:pointer}
+#refresh[disabled]{opacity:.7}
+main{max-width:860px;margin:0 auto;padding:10px 12px 90px}
+#q{width:100%;min-height:50px;font:inherit;font-size:1rem;padding:10px 14px;border:2px solid var(--brand);border-radius:14px;background:var(--card);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.98rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip .n{font-size:.8rem;opacity:.8;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:700}
+.chip[disabled]{opacity:.38;cursor:not-allowed}
+.chip[data-v="hi"]{border-color:var(--hi)} .chip[data-v="pa"]{border-color:var(--pa)} .chip[data-v="en"]{border-color:var(--en)}
+.chip[data-k="state"]{border-color:var(--pun)}
+details.panel{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:0 12px;margin:6px 0}
+details.panel>summary{min-height:46px;display:flex;align-items:center;cursor:pointer;font-weight:600;list-style:none}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:"▾";margin-left:auto}
+details.panel[open]>summary::after{content:"▴"}
+.sel{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 12px}
+select{min-height:44px;font:inherit;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:.9rem;color:var(--sub)}
+.link{background:none;border:0;color:var(--brand);font:inherit;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}
+#warn{display:none;background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:12px 14px;margin:10px 0;font-size:.95rem;font-weight:600}
+.card{background:var(--card);border-radius:14px;border:1px solid var(--line);border-left:6px solid var(--gc,#64748b);padding:12px 14px;margin:10px 0}
+.hl{display:block;color:var(--ink);font-weight:700;font-size:1.08rem;line-height:1.5;text-decoration:none;overflow-wrap:anywhere}
+.hl:hover{text-decoration:underline}
+.star{color:var(--star);margin-right:4px}
+.meta{margin-top:4px;font-size:.88rem;color:var(--sub)}
+.meta b{color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{background:var(--tag);color:var(--tag-ink);border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:600}
+.tag.daily{background:var(--daily);color:#fff}
+.tag.sec{background:transparent;border:1px solid var(--line);color:var(--sub)}
+details.also{margin-top:8px;font-size:.88rem}
+details.also>summary{cursor:pointer;color:var(--brand);min-height:32px;display:flex;align-items:center}
+details.also a{color:var(--ink);display:inline-block;padding:6px 0;margin-right:12px}
+#empty{display:none;text-align:center;padding:34px 10px;color:var(--sub)}
+#more{display:none;margin:14px auto;min-height:48px;padding:0 26px}
+#up{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:0;background:var(--brand);color:var(--brand-ink);font-size:1.4rem;display:none;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer}
+footer{max-width:860px;margin:0 auto;padding:0 12px 30px;color:var(--sub);font-size:.85rem}
+footer li{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <span class="logo">RK</span>
+    <div><div class="ttl">Bharat News Monitor · <span lang="hi">भारत समाचार</span></div>
+      <div class="ln"><b>Last refreshed:</b> <span id="last">…</span></div>
+      <div class="ln" id="next"></div></div>
+  </div>
+  <div id="clock" aria-label="Current Indian time"></div>
+  <div class="hrow"><span>RK · <a href="mailto:gmailrk1@gmail.com">gmailrk1@gmail.com</a></span><button id="refresh" type="button">↻ Refresh</button></div>
+</header>
+<main>
+  <input id="q" type="search" placeholder="Search headline, source… / खोजें" aria-label="Search headlines" autocomplete="off" enterkeyhint="search">
+  <div id="warn" role="status"></div>
+  <div class="row" id="main-chips">
+    <button class="chip" data-k="lang" data-v="" aria-pressed="true"><span class="lb">All / <span lang="hi">सभी</span></span><span class="n"></span></button>
+    <button class="chip" data-k="lang" data-v="hi" aria-pressed="false"><span class="lb" lang="hi">हिंदी</span><span class="n"></span></button>
+    <button class="chip" data-k="lang" data-v="pa" aria-pressed="false"><span class="lb" lang="pa">ਪੰਜਾਬੀ</span><span class="n"></span></button>
+    <button class="chip" data-k="lang" data-v="en" aria-pressed="false"><span class="lb">English</span><span class="n"></span></button>
+    <button class="chip" data-k="state" data-v="Punjab" aria-pressed="false"><span class="lb">Punjab · <span lang="pa">ਪੰਜਾਬ</span></span><span class="n"></span></button>
+  </div>
+  <div class="row" id="topics" aria-label="Topics"></div>
+  <details class="panel" id="panel">
+    <summary>⚙ State, source, time <span id="fcount" style="margin-left:8px"></span></summary>
+    <div class="sel">
+      <label>State / <span lang="hi">राज्य</span><br><select id="state" aria-label="State"></select></label>
+      <label>Source / <span lang="hi">स्रोत</span><br><select id="source" aria-label="Source"></select></label>
+      <label>Time / <span lang="hi">समय</span><br><select id="win" aria-label="Time window">
+        <option value="0">Any time (3 days)</option><option value="6">Last 6 hours</option><option value="24">Last 24 hours</option><option value="48">Last 48 hours</option></select></label>
+    </div>
+  </details>
+  <div class="bar">
+    <span id="count" aria-live="polite"></span>
+    <button class="chip" data-k="sort" data-v="top" aria-pressed="true">Top picks</button>
+    <button class="chip" data-k="sort" data-v="new" aria-pressed="false">Latest</button>
+    <button class="link" id="clear" hidden>Clear filters</button>
+  </div>
+  <div id="list"></div>
+  <div id="empty"><p><b>No stories match these filters.</b></p><button class="chip" id="clear2" style="margin:auto">Clear all filters</button></div>
+  <button class="chip" id="more">Load more</button>
+  <noscript><p>JavaScript is required to show the news.</p></noscript>
+</main>
+<footer><details><summary>Status</summary><div id="status"></div></details></footer>
+<button id="up" aria-label="Back to top">↑</button>
+<script>
+(() => {
+'use strict';
+const IST = 'Asia/Kolkata', PAGE = 40, KEY = 'rk-news-v2';
+const $ = s => document.querySelector(s);
+// Display topics (merged for a short row of buttons). Unknown collector sectors fall into "Society".
+const TOPICS = [
+  {id: 'Politics', en: 'Politics', hi: 'राजनीति', col: '#4f46e5', secs: ['Politics', 'Government & Policy']},
+  {id: 'Economy', en: 'Economy', hi: 'अर्थव्यवस्था', col: '#16a34a', secs: ['Economy & Business', 'Agriculture']},
+  {id: 'Security', en: 'Security & Law', hi: 'सुरक्षा', col: '#dc2626', secs: ['Crime & Law', 'Defence & Security', 'Accidents & Disasters']},
+  {id: 'Society', en: 'Society', hi: 'समाज', col: '#0891b2', secs: ['Health', 'Education & Jobs', 'Holiday', 'Infrastructure & Transport', 'Daily Life']},
+  {id: 'Science', en: 'Science & Weather', hi: 'विज्ञान', col: '#0d9488', secs: ['Science & Tech', 'Environment & Weather']},
+  {id: 'World', en: 'World', hi: 'दुनिया', col: '#2563eb', secs: ['World']},
+  {id: 'Sports', en: 'Sports & Entertainment', hi: 'खेल-मनोरंजन', col: '#db2777', secs: ['Sports', 'Entertainment']},
+];
+const SEC2TOP = {}; TOPICS.forEach(t => t.secs.forEach(s => SEC2TOP[s] = t.id));
+const TOPCOL = {}; TOPICS.forEach(t => TOPCOL[t.id] = t.col);
+const fFull = new Intl.DateTimeFormat('en-IN', {timeZone: IST, weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true});
+const fSec  = new Intl.DateTimeFormat('en-IN', {timeZone: IST, weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true});
+const fTime = new Intl.DateTimeFormat('en-IN', {timeZone: IST, hour: '2-digit', minute: '2-digit', hour12: true});
+const fAbs  = new Intl.DateTimeFormat('en-IN', {timeZone: IST, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true});
+const fDay  = new Intl.DateTimeFormat('en-CA', {timeZone: IST, year: 'numeric', month: '2-digit', day: '2-digit'});
+const DEF = {lang: '', topic: '', state: '', source: '', win: 0, sort: 'top'};
+let S = Object.assign({}, DEF), q = '', DATA = {meta: {}, items: []}, vis = [], shown = PAGE, built = false;
+
+try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k in DEF) if (typeof o[k] === typeof DEF[k]) S[k] = o[k]; } catch (e) {}
+if (!['', 'hi', 'pa', 'en'].includes(S.lang)) S.lang = '';
+if (![0, 6, 24, 48].includes(S.win)) S.win = 0;
+if (!['top', 'new'].includes(S.sort)) S.sort = 'top';
+if (S.topic && !TOPCOL[S.topic]) S.topic = '';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const safeUrl = u => { try { const x = new URL(u); return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : '#'; } catch (e) { return '#'; } };
+const norm = s => String(s || '').normalize('NFC').toLowerCase();
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const dur = s => { s = Math.max(0, Math.round(s / 60)); return s >= 60 ? Math.floor(s / 60) + ' h ' + (s % 60 ? (s % 60) + ' m' : '') : s + ' m'; };
+const isToday = t => fDay.format(new Date(t * 1000)) === fDay.format(new Date());
+
+function rel(t) {
+  const d = Date.now() / 1000 - t;
+  if (d < 90) return 'just now';
+  if (d < 3600) return Math.round(d / 60) + ' min ago';
+  if (d < 86400) return Math.round(d / 3600) + ' h ago';
+  return Math.round(d / 86400) + ' d ago';
+}
+const absT = t => fAbs.format(new Date(t * 1000)) + ' IST';
+
+function ingest(j) {
+  const now = Date.now() / 1000, out = [];
+  for (const r of j.items) {
+    if (!r || typeof r.h !== 'string' || typeof r.u !== 'string' || !Number.isFinite(r.t)) continue;
+    const it = {h: r.h, u: r.u, s: String(r.s || ''), t: Math.min(r.t, now), l: r.l || 'en', m: String(r.m || ''),
+      st: Array.isArray(r.st) ? r.st : [], x: Array.isArray(r.x) ? r.x : [], p: r.p ? 1 : 0, r: Number.isFinite(r.r) ? r.r : 0,
+      n: r.n || 1, cv: Array.isArray(r.cv) ? r.cv : [], also: Array.isArray(r.also) ? r.also : [], kd: String(r.kd || '')};
+    it.tp = [...new Set(it.x.map(s => SEC2TOP[s] || 'Society'))];
+    it.kd = it.kd || it.x[0] || 'Other';
+    it.src = new Set([it.s, ...it.also.map(a => String(a.s || ''))]);
+    it._d = it.x.includes('Daily Life') || it.cv.length > 0;
+    it._q = norm([it.h, it.s, it.m, it.st.join(' '), [...it.src].join(' ')].join(' '));
+    out.push(it);
+  }
+  DATA = {meta: j.meta || {}, items: out};
+  if (!built) build();
+  render(true);
+}
+
+function build() {
+  built = true;
+  const box = $('#topics'); box.replaceChildren();
+  const mk = (id, en, hi) => {
+    const b = el('button', 'chip'); b.dataset.k = 'topic'; b.dataset.v = id; b.setAttribute('aria-pressed', 'false');
+    if (id) b.style.borderColor = TOPCOL[id];
+    const lb = el('span', 'lb', en); b.append(lb);
+    const h = el('span', 'lb', ' · ' + hi); h.lang = 'hi'; b.append(h); b.append(el('span', 'n')); return b;
+  };
+  box.append(mk('', 'All topics', 'सभी'));
+  TOPICS.forEach(t => box.append(mk(t.id, t.en, t.hi)));
+  const m = DATA.meta;
+  const sel = $('#state'); sel.replaceChildren(); sel.append(new Option('All states / सभी राज्य', ''));
+  for (const s of (m.states || [...new Set(DATA.items.flatMap(i => i.st))].sort())) sel.append(new Option(s, s));
+  const so = $('#source'); so.replaceChildren(); so.append(new Option('All sources / सभी स्रोत', ''));
+  for (const s of (m.sources || [...new Set(DATA.items.map(i => i.s))].sort())) so.append(new Option(s, s));
+  if (S.state && ![...sel.options].some(o => o.value === S.state)) S.state = '';      // a stale saved filter must never blank the page
+  if (S.source && ![...so.options].some(o => o.value === S.source)) S.source = '';
+}
+
+function compute() {
+  const now = Date.now() / 1000, cnt = {lang: {'': 0, hi: 0, pa: 0, en: 0}, topic: {'': 0}, state: {}, source: {}}, v = [];
+  for (const it of DATA.items) {
+    if (q && !it._q.includes(q)) continue;
+    const f = [];
+    if (S.lang && it.l !== S.lang) f.push('lang');
+    if (S.topic && !it.tp.includes(S.topic)) f.push('topic');
+    if (S.state && !it.st.includes(S.state)) f.push('state');
+    if (S.source && !it.src.has(S.source)) f.push('source');
+    if (S.win && now - it.t > S.win * 3600) f.push('win');
+    if (f.length > 1) continue;
+    const o = f[0] || '';
+    if (!o) v.push(it);
+    if (!o || o === 'lang') { cnt.lang[it.l] = (cnt.lang[it.l] || 0) + 1; cnt.lang['']++; }
+    if (!o || o === 'topic') { cnt.topic['']++; it.tp.forEach(s => cnt.topic[s] = (cnt.topic[s] || 0) + 1); }
+    if (!o || o === 'state') it.st.forEach(s => cnt.state[s] = (cnt.state[s] || 0) + 1);
+    if (!o || o === 'source') it.src.forEach(s => cnt.source[s] = (cnt.source[s] || 0) + 1);
+  }
+  return {v: S.sort === 'top' ? diversify(v.sort((a, b) => (b.r - a.r) || (b.t - a.t))) : v.sort((a, b) => b.t - a.t), cnt};
+}
+
+// Editor's mix: best stories first, but never a wall of look-alikes. A candidate loses points for every story of the same
+// KIND (crime blotter, weather alert, exam...) among the last 8 shown, and for the same SOURCE among the last 6.
+function diversify(sorted) {
+  const pool = sorted.slice(), out = [], rk = [], rs = [], W = 60, LK = 0.9, LS = 0.5, CAP = 2.6;
+  while (pool.length) {
+    const top = pool[0].r; let best = 0, bv = -1e9;
+    for (let i = 0, lim = Math.min(W, pool.length); i < lim; i++) {
+      const it = pool[i]; if (i > 0 && (it.r < top - 2 || it.r < 0)) break;   // weak or noise stories (score < 0) are NEVER lifted just for variety
+      const pen = Math.min(CAP, LK * rk.filter(x => x === it.kd).length + LS * rs.filter(x => x === it.s).length);
+      const val = it.r - pen - i * 0.02;
+      if (val > bv) { bv = val; best = i; }
+    }
+    const it = pool.splice(best, 1)[0]; out.push(it);
+    rk.push(it.kd); rs.push(it.s); if (rk.length > 8) rk.shift(); if (rs.length > 6) rs.shift();
+  }
+  return out;
+}
+
+function setChip(b, n, on) { b.querySelector('.n').textContent = n; b.disabled = n === 0 && !on; b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+
+function render(reset) {
+  const {v, cnt} = compute(); vis = v; if (reset) shown = PAGE;
+  document.querySelectorAll('.chip[data-k]').forEach(b => {
+    const k = b.dataset.k, val = b.dataset.v;
+    if (k === 'lang') setChip(b, cnt.lang[val] || 0, S.lang === val);
+    else if (k === 'topic') setChip(b, cnt.topic[val] || 0, S.topic === val);
+    else if (k === 'state') setChip(b, cnt.state[val] || 0, S.state === val);
+    else if (k === 'sort') b.setAttribute('aria-pressed', S.sort === val ? 'true' : 'false');
+  });
+  for (const o of $('#state').options) { if (!o.value) continue; const n = cnt.state[o.value] || 0; o.textContent = o.value + ' (' + n + ')'; o.disabled = n === 0 && S.state !== o.value; }
+  for (const o of $('#source').options) { if (!o.value) continue; const n = cnt.source[o.value] || 0; o.textContent = o.value + ' (' + n + ')'; o.disabled = n === 0 && S.source !== o.value; }
+  $('#state').value = S.state; $('#source').value = S.source; $('#win').value = String(S.win);
+  const pn = (S.state ? 1 : 0) + (S.source ? 1 : 0) + (S.win ? 1 : 0);
+  $('#fcount').textContent = pn ? '(' + pn + ' active)' : '';
+  $('#clear').hidden = !(pn || S.lang || S.topic || q);
+  $('#count').textContent = vis.length + ' of ' + DATA.items.length + ' stories';
+  const frag = document.createDocumentFragment();
+  vis.slice(0, shown).forEach(it => frag.append(card(it)));
+  $('#list').replaceChildren(frag);
+  $('#empty').style.display = vis.length ? 'none' : 'block';
+  $('#more').style.display = vis.length > shown ? 'block' : 'none';
+  $('#more').textContent = 'Load more (' + (vis.length - shown) + ' left)';
+  header();
+  const m = DATA.meta; $('#status').textContent = '';
+  const ul = el('ul'); [`Stories: ${m.count ?? DATA.items.length}`, `Must-know (★): ${m.starred ?? 0}`, `Daily-life stories: ${m.civic ?? 0}`, `Feeds failed: ${(m.failed || []).length}`]
+    .forEach(t => ul.append(el('li', '', t)));
+  (m.failed || []).slice(0, 15).forEach(t => ul.append(el('li', '', '✗ ' + t)));
+  $('#status').append(ul);
+}
+
+// Collector schedule in IST hours - keep equal to the cron in the GitHub workflow (here: every 3 hours, 4 AM - 10 PM).
+const RUN_HOURS = [4, 7, 10, 13, 16, 19, 22], SCHEDULE_TXT = 'every 3 hours, 4 AM – 10 PM';
+const IST_OFF = 19800;                       // IST is UTC+5:30 all year (no daylight saving)
+function nextSlot(g) {                       // first scheduled run strictly after the last refresh (epoch seconds)
+  const s = g + IST_OFF, day0 = Math.floor(s / 86400) * 86400;
+  for (let d = 0; d < 3; d++) for (const h of RUN_HOURS) { const c = day0 + d * 86400 + h * 3600; if (c > s) return c - IST_OFF; }
+}
+function status(g, now) { const due = nextSlot(g); return {due, late: now > due + 2700, stale: now > due + 6000}; }   // late: +45 min, stale: +100 min
+
+function header() {
+  const g = DATA.meta.generated, now = Date.now() / 1000;
+  if (!g) { $('#last').textContent = '—'; return; }
+  const st = status(g, now), dd = new Date(st.due * 1000);
+  $('#last').textContent = fFull.format(new Date(g * 1000)) + ' IST';
+  const when = isToday(st.due) ? fTime.format(dd) : fFull.format(dd);
+  $('#next').textContent = st.late
+    ? 'Next refresh was due ' + when + ' IST – running late (' + dur(now - st.due) + ')'
+    : 'Next refresh due ≈ ' + when + ' IST (' + SCHEDULE_TXT + ')';
+  setWarn(st.stale
+    ? 'Data may be delayed – last refreshed ' + fFull.format(new Date(g * 1000)) + ' IST (' + dur(now - g) + ' ago). If Refresh does not change this, the collector has not published newer data.'
+    : '');
+}
+
+function card(it) {
+  const top = TOPICS.find(t => t.id === it.tp[0]);
+  const c = el('article', 'card'); c.style.setProperty('--gc', top ? top.col : '#64748b');
+  const a = el('a', 'hl'); a.href = safeUrl(it.u); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.lang = it.l;
+  if (it.p) a.append(el('span', 'star', '★'));
+  a.append(document.createTextNode(it.h)); c.append(a);
+  const meta = el('div', 'meta'); meta.append(el('b', '', it.s));
+  const old = Date.now() / 1000 - it.t >= 86400;
+  const t = el('span', 'tm', ' · ' + (old ? absT(it.t) + ' · ' : '') + rel(it.t)); t.dataset.t = it.t; t.title = absT(it.t); meta.append(t); c.append(meta);
+  const tags = el('div', 'tags');
+  if (it._d) tags.append(el('span', 'tag daily', 'Daily Life' + (it.cv[0] ? ' · ' + it.cv[0] : '')));
+  it.st.forEach(s => tags.append(el('span', 'tag', s)));
+  it.tp.forEach(id => { const tt = TOPICS.find(x => x.id === id); if (tt) tags.append(el('span', 'tag sec', tt.en)); });
+  if (tags.childNodes.length) c.append(tags);
+  if (it.also.length) {
+    const d = el('details', 'also'); d.append(el('summary', '', 'Also reported by ' + it.also.length + ' more'));
+    it.also.forEach(x => { const l = el('a', '', String(x.s || 'Source')); l.href = safeUrl(x.u); l.target = '_blank'; l.rel = 'noopener noreferrer'; d.append(l); });
+    c.append(d);
+  }
+  return c;
+}
+
+function setWarn(t) { const w = $('#warn'); w.textContent = t; w.style.display = t ? 'block' : 'none'; }
+function tick() { const s = fSec.format(new Date()); $('#clock').textContent = s + ' IST'; document.title = 'RK · Bharat News · ' + fTime.format(new Date()); }
+function refreshTimes() { document.querySelectorAll('.tm').forEach(e => { const t = +e.dataset.t, old = Date.now() / 1000 - t >= 86400; e.textContent = ' · ' + (old ? absT(t) + ' · ' : '') + rel(t); }); header(); }
+
+async function fetchData(manual) {
+  const btn = $('#refresh'); if (manual) { btn.disabled = true; btn.textContent = 'Refreshing…'; }
+  const before = DATA.meta.generated, ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch('news.json?m=' + Date.now(), {cache: 'no-store', signal: ctl.signal});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json(); if (!j || !Array.isArray(j.items)) throw new Error('bad data');
+    ingest(j);
+    if (manual) { btn.textContent = j.meta && j.meta.generated !== before ? '✓ Updated' : '✓ Checked – no newer data on server'; }
+  } catch (e) {
+    setWarn(DATA.items.length ? 'Could not refresh – showing older data.' : 'Could not load news (' + e.message + '). Tap Refresh to retry.');
+    if (manual) btn.textContent = '↻ Refresh';
+  } finally {
+    clearTimeout(to);
+    if (manual) setTimeout(() => { btn.disabled = false; btn.textContent = '↻ Refresh'; }, 2500);
+  }
+}
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.chip[data-k]'); if (!b || b.disabled) return;
+  const k = b.dataset.k, v = b.dataset.v;
+  if (k === 'lang') S.lang = v; else if (k === 'topic') S.topic = S.topic === v ? '' : v;
+  else if (k === 'state') S.state = S.state === v ? '' : v; else if (k === 'sort') S.sort = v;
+  save(); render(true);
+});
+$('#state').addEventListener('change', e => { S.state = e.target.value; save(); render(true); });
+$('#source').addEventListener('change', e => { S.source = e.target.value; save(); render(true); });
+$('#win').addEventListener('change', e => { S.win = +e.target.value; save(); render(true); });
+let tmr; $('#q').addEventListener('input', e => { clearTimeout(tmr); tmr = setTimeout(() => { q = norm(e.target.value.trim()); render(true); }, 180); });
+const clear = () => { const sort = S.sort; S = Object.assign({}, DEF, {sort}); q = ''; $('#q').value = ''; save(); render(true); };
+$('#clear').addEventListener('click', clear); $('#clear2').addEventListener('click', clear);
+$('#more').addEventListener('click', () => { shown += PAGE; render(false); });
+$('#refresh').addEventListener('click', () => fetchData(true));
+$('#up').addEventListener('click', () => window.scrollTo({top: 0}));
+addEventListener('scroll', () => { $('#up').style.display = scrollY > 600 ? 'block' : 'none'; }, {passive: true});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); refreshTimes(); fetchData(false); } });
+
+tick(); setInterval(tick, 1000); setInterval(refreshTimes, 60000); setInterval(() => { if (!document.hidden) fetchData(false); }, 600000);
+fetchData(false);
+window.__rk = {ingest, S: () => S, render, setQ: v => { q = norm(v); render(true); }, diversify, nextSlot, status}; // test hook (harmless)
+})();
+</script>
+</body>
+</html>
