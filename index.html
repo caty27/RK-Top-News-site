@@ -6,6 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <meta name="description" content="India news in Hindi, Punjabi and English, ranked by what a common man needs to know">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bharat News">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{
   --bg:#f3f6f9; --card:#ffffff; --ink:#0f172a; --sub:#52607a; --line:#dbe3ec; --soft:#eef2f7;
@@ -35,8 +42,15 @@ header{background:var(--head);color:var(--head-ink);padding:calc(10px + env(safe
 .hd2{font-size:.82rem;opacity:.95;margin-top:6px;line-height:1.4}
 .hd3{display:flex;align-items:center;gap:10px;margin-top:8px}
 #clock{font-size:.82rem;font-variant-numeric:tabular-nums;opacity:.95;flex:1;min-width:0}
-#refresh{min-height:40px;padding:0 16px;border-radius:10px;border:0;background:#fff;color:#0f766e;font-weight:700;font-size:.9rem;flex:none}
+.hbtns{display:flex;gap:10px;margin-top:10px}
+.hbtns button{flex:1;min-height:44px;border-radius:10px;font-weight:700;font-size:.92rem;padding:0 10px}
+#install{background:#fff;color:#0f766e;border:0}
+#refresh{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.55)}
 #refresh[disabled]{opacity:.75}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:var(--card);color:var(--ink);border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:520px}
+.sheet h2{margin:0 0 6px;font-size:1.1rem}
+.sheet li{margin:8px 0}
 .mail{font-size:.78rem;opacity:.9;margin-top:6px}
 .mail a{color:inherit}
 
@@ -113,7 +127,8 @@ footer li{overflow-wrap:anywhere}
 <header>
   <div class="hd1"><span class="logo">RK</span><div class="ttl">Bharat News Monitor <span lang="hi">· भारत समाचार</span></div></div>
   <div class="hd2"><b>Last refreshed:</b> <span id="last">…</span><br><span id="next"></span></div>
-  <div class="hd3"><span id="clock" aria-label="Current Indian time"></span><button id="refresh" type="button">↻ Refresh</button></div>
+  <div class="hd3"><span id="clock" aria-label="Current Indian time"></span></div>
+  <div class="hbtns"><button id="install" type="button">⬇ Install app</button><button id="refresh" type="button">↻ Refresh</button></div>
   <div class="mail">RK · <a href="mailto:gmailrk1@gmail.com">gmailrk1@gmail.com</a></div>
 </header>
 <main>
@@ -163,6 +178,18 @@ footer li{overflow-wrap:anywhere}
   <noscript><p>JavaScript is required to show the news.</p></noscript>
 </main>
 <footer><details><summary>Status</summary><div id="status"></div></details></footer>
+<div id="ihelp" class="modal" role="dialog" aria-modal="true" aria-labelledby="ihtitle" hidden>
+  <div class="sheet">
+    <h2 id="ihtitle">Install Bharat News <span lang="hi">· ऐप इंस्टॉल करें</span></h2>
+    <p>Add it to your home screen to open it full-screen, like an app.</p>
+    <ul>
+      <li><b>Android · Chrome:</b> tap the ⋮ menu → <b>Install app</b> (or <b>Add to Home screen</b>).</li>
+      <li><b>iPhone · Safari:</b> tap Share ⬆ → <b>Add to Home Screen</b>.</li>
+      <li><b>Computer · Chrome / Edge:</b> click the install icon in the address bar.</li>
+    </ul>
+    <button class="btn" id="iclose" type="button" style="width:100%;justify-content:center">Got it</button>
+  </div>
+</div>
 <button id="up" aria-label="Back to top">↑</button>
 <script>
 (() => {
@@ -339,7 +366,9 @@ function header() {
   $('#next').textContent = st.late
     ? 'Next refresh was due ' + when + ' IST – running late (' + dur(now - st.due) + ')'
     : 'Next refresh due ≈ ' + when + ' IST (' + SCHEDULE_TXT + ')';
-  setWarn(st.stale
+  setWarn(offline
+    ? 'You are offline – showing the last saved news (last refreshed ' + fFull.format(new Date(g * 1000)) + ' IST).'
+    : st.stale
     ? 'Data may be delayed – last refreshed ' + fFull.format(new Date(g * 1000)) + ' IST (' + dur(now - g) + ' ago). If Refresh does not change this, the collector has not published newer data.'
     : '');
 }
@@ -409,6 +438,27 @@ $('#refresh').addEventListener('click', () => fetchData(true));
 $('#up').addEventListener('click', () => window.scrollTo({top: 0}));
 addEventListener('scroll', () => { $('#up').style.display = scrollY > 600 ? 'block' : 'none'; }, {passive: true});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); refreshTimes(); fetchData(false); } });
+
+// ---- install as an app (PWA) ----
+let deferred = null;
+const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const syncInstall = () => { $('#install').hidden = standalone(); };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; syncInstall(); });
+addEventListener('appinstalled', () => { deferred = null; $('#install').hidden = true; });
+$('#install').addEventListener('click', async () => {
+  if (deferred) { const d = deferred; deferred = null; try { d.prompt(); await d.userChoice; } catch (e) {} syncInstall(); }
+  else $('#ihelp').hidden = false;            // browsers without a one-tap prompt (iPhone Safari, already-dismissed Chrome): show the steps
+});
+$('#iclose').addEventListener('click', () => { $('#ihelp').hidden = true; });
+$('#ihelp').addEventListener('click', e => { if (e.target.id === 'ihelp') $('#ihelp').hidden = true; });
+addEventListener('keydown', e => { if (e.key === 'Escape') $('#ihelp').hidden = true; });
+syncInstall();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+let offline = !navigator.onLine;
+addEventListener('offline', () => { offline = true; header(); });
+addEventListener('online', () => { offline = false; header(); fetchData(false); });
 
 tick(); setInterval(tick, 1000); setInterval(refreshTimes, 60000); setInterval(() => { if (!document.hidden) fetchData(false); }, 600000);
 fetchData(false);

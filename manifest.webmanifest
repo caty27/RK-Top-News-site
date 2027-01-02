@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Bharat News Monitor",
+  "short_name": "Bharat News",
+  "description": "India news in Hindi, Punjabi and English, ranked by what a common man needs to know",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "en-IN",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "categories": ["news"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
